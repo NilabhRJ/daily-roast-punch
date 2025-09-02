@@ -1,1 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Roast One-Liners – Daily News Roast</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="description" content="Upload and showcase daily, news-inspired roast one-liners." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root{ color-scheme: dark; }
+    body { font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica Neue, Arial, "Apple Color Emoji", "Segoe UI Emoji"; }
+    /* Nice scrollbar */
+    ::-webkit-scrollbar{ height:10px; width:10px }
+    ::-webkit-scrollbar-thumb{ background: #2d2d2d; border-radius: 8px }
+    ::-webkit-scrollbar-track{ background: #0b0b0b }
+  </style>
+</head>
+<body class="bg-black text-zinc-100">
+  <!-- Header -->
+  <header class="sticky top-0 z-50 backdrop-blur supports-backdrop-blur:bg-black/50 bg-black/70 border-b border-white/10">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex items-center gap-3">
+      <div class="w-9 h-9 rounded-2xl bg-gradient-to-tr from-fuchsia-500 to-indigo-500 grid place-items-center font-black">🔥</div>
+      <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight">Roast One‑Liners</h1>
+      <span class="ml-2 text-xs px-2 py-1 rounded-full bg-white/10">MVP</span>
+      <div class="ml-auto flex items-center gap-2">
+        <button id="adminToggle" class="px-3 py-2 text-sm rounded-xl bg-white/10 hover:bg-white/20 transition">Admin Mode</button>
+        <a id="exportBtn" class="px-3 py-2 text-sm rounded-xl bg-white/10 hover:bg-white/20 transition cursor-pointer">Export</a>
+        <label class="relative hidden"><input id="importFile" type="file" accept="application/json" class="absolute inset-0 opacity-0 cursor-pointer" /></label>
+      </div>
+    </div>
+  </header>
+
+  <!-- Top Controls -->
+  <section class="max-w-6xl mx-auto px-4 pt-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      <div class="lg:col-span-8 flex items-center gap-2">
+        <input id="search" type="search" placeholder="Search roast, topic, tag…" class="w-full rounded-2xl bg-white/5 border border-white/10 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/40" />
+      </div>
+      <div class="lg:col-span-4 grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <select id="filterCountry" class="rounded-2xl bg-white/5 border border-white/10 px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+          <option value="">All Countries</option>
+        </select>
+        <select id="filterTag" class="rounded-2xl bg-white/5 border border-white/10 px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+          <option value="">All Tags</option>
+        </select>
+        <select id="sortBy" class="rounded-2xl bg-white/5 border border-white/10 px-3 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/40">
+          <option value="new">Newest</option>
+          <option value="old">Oldest</option>
+          <option value="az">A → Z</option>
+          <option value="za">Z → A</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <!-- Admin Panel -->
+  <section id="adminPanel" class="max-w-6xl mx-auto px-4 mt-6 hidden">
+    <div class="border border-white/10 rounded-2xl bg-white/5 p-4 sm:p-6">
+      <div class="flex items-start justify-between gap-4">
+        <h2 class="text-lg font-bold">Add Roast (manual)</h2>
+        <span class="text-xs text-white/60">This MVP stores data in your browser only (localStorage).</span>
+      </div>
+      <form id="roastForm" class="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="sm:col-span-2">
+          <label class="text-sm text-white/70">Roast Line *</label>
+          <textarea id="roastText" required rows="2" class="mt-1 w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-fuchsia-500/40" placeholder="e.g., ‘Breaking: Economy so down even my jokes can’t invest.’"></textarea>
+        </div>
+        <div>
+          <label class="text-sm text-white/70">Topic / Headline *</label>
+          <input id="roastTopic" required class="mt-1 w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" placeholder="Short news topic" />
+        </div>
+        <div>
+          <label class="text-sm text-white/70">Country/Region</label>
+          <input id="roastCountry" class="mt-1 w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" placeholder="e.g., India, US, UK" />
+        </div>
+        <div>
+          <label class="text-sm text-white/70">Tags (comma separated)</label>
+          <input id="roastTags" class="mt-1 w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" placeholder="politics, tech, sports" />
+        </div>
+        <div>
+          <label class="text-sm text-white/70">Source URL</label>
+          <input id="roastSource" type="url" class="mt-1 w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" placeholder="Link to the news article" />
+        </div>
+        <div>
+          <label class="text-sm text-white/70">Date</label>
+          <input id="roastDate" type="date" class="mt-1 w-full rounded-xl bg-black/40 border border-white/10 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500/40" />
+        </div>
+        <div class="sm:col-span-2 flex items-center gap-2">
+          <button class="px-4 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-700 font-semibold" type="submit">Add Roast</button>
+          <button id="clearAll" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20" type="button">Clear All (local)</button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <!-- Content Grid -->
+  <main class="max-w-6xl mx-auto px-4 mt-6 pb-24">
+    <div id="grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    <div id="emptyState" class="hidden text-center text-white/60 mt-10">No roasts yet. Toggle <span class="font-semibold">Admin Mode</span> to add your first one.</div>
+  </main>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 hidden px-4 py-2 rounded-xl bg-white/10 backdrop-blur border border-white/15 text-sm"></div>
+
+  <script>
+    // --- Utilities ---
+    const $ = sel => document.querySelector(sel);
+    const $$ = sel => Array.from(document.querySelectorAll(sel));
+    const toast = (msg) => {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 1800);
+    };
+
+    const key = 'roasts.v1';
+    let roasts = [];
+
+    function save(){ localStorage.setItem(key, JSON.stringify(roasts)); }
+    function load(){ try { roasts = JSON.parse(localStorage.getItem(key) || '[]'); } catch { roasts = []; } }
+
+    function seedIfEmpty(){
+      if (roasts.length) return;
+      roasts = [
+        { id:crypto.randomUUID(), text:"Markets so confused today they tried to short a compliment.", topic:"Global Markets", country:"US", tags:["economy","finance"], source:"", date:new Date().toISOString() },
+        { id:crypto.randomUUID(), text:"Monsoon update: umbrellas trending, logic still in beta.", topic:"Weather", country:"India", tags:["weather"], source:"", date:new Date().toISOString() },
+        { id:crypto.randomUUID(), text:"Tech CEO promises transparency—must be why the meetings are in the dark.", topic:"Big Tech", country:"", tags:["tech","corporate"], source:"", date:new Date().toISOString() }
+      ];
+      save();
+    }
+
+    function unique(list){ return Array.from(new Set(list.filter(Boolean))); }
+
+    function renderFilters(){
+      const countries = unique(roasts.map(r=>r.country?.trim())).sort((a,b)=>a.localeCompare(b));
+      const tags = unique(roasts.flatMap(r=>r.tags||[]).map(t=>t.trim().toLowerCase())).sort((a,b)=>a.localeCompare(b));
+      const countrySel = document.getElementById('filterCountry');
+      const tagSel = document.getElementById('filterTag');
+      countrySel.innerHTML = '<option value="">All Countries</option>' + countries.map(c=>`<option>${c}</option>`).join('');
+      tagSel.innerHTML = '<option value="">All Tags</option>' + tags.map(t=>`<option>${t}</option>`).join('');
+    }
+
+    function render(){
+      const grid = document.getElementById('grid');
+      const q = document.getElementById('search').value.trim().toLowerCase();
+      const fc = document.getElementById('filterCountry').value.trim().toLowerCase();
+      const ft = document.getElementById('filterTag').value.trim().toLowerCase();
+      const sort = document.getElementById('sortBy').value;
+
+      let list = roasts.slice();
+      if (q) list = list.filter(r => [r.text, r.topic, ...(r.tags||[])].join(' ').toLowerCase().includes(q));
+      if (fc) list = list.filter(r => (r.country||'').toLowerCase() === fc);
+      if (ft) list = list.filter(r => (r.tags||[]).map(t=>t.toLowerCase()).includes(ft));
+
+      list.sort((a,b)=>{
+        if (sort==='new') return new Date(b.date) - new Date(a.date);
+        if (sort==='old') return new Date(a.date) - new Date(b.date);
+        if (sort==='az') return a.text.localeCompare(b.text);
+        if (sort==='za') return b.text.localeCompare(a.text);
+        return 0;
+      });
+
+      grid.innerHTML = list.map(cardHTML).join('');
+      document.getElementById('emptyState').classList.toggle('hidden', list.length !== 0);
+    }
+
+    function cardHTML(r){
+      const d = r.date ? new Date(r.date) : new Date();
+      const dateStr = d.toLocaleDateString(undefined, { year:'numeric', month:'short', day:'2-digit' });
+      const tags = (r.tags||[]).map(t=>`<span class='px-2 py-1 text-xs rounded-full bg-white/10'>#${t}</span>`).join(' ');
+      const src = r.source ? `<a href="${r.source}" target="_blank" rel="noopener" class="text-xs underline hover:no-underline text-white/70">source</a>` : '';
+      return `
+        <article class="rounded-2xl border border-white/10 bg-gradient-to-b from-white/5 to-transparent p-4 flex flex-col gap-3">
+          <div class="text-xs text-white/60 flex items-center gap-2">
+            <span class="px-2 py-1 rounded bg-white/10">${r.country || 'Global'}</span>
+            <span class="">${dateStr}</span>
+            <div class="ml-auto flex items-center gap-2">
+              ${src}
+              <button data-id="${r.id}" class="copyBtn text-xs px-2 py-1 rounded bg-white/10 hover:bg-white/20">Copy</button>
+              <button data-id="${r.id}" class="shareBtn text-xs px-2 py-1 rounded bg-white/10 hover:bg-white/20">Share</button>
+            </div>
+          </div>
+          <h3 class="text-sm text-white/70">${escapeHTML(r.topic)}</h3>
+          <p class="text-lg leading-snug font-semibold">${escapeHTML(r.text)}</p>
+          <div class="flex flex-wrap gap-2">${tags}</div>
+        </article>`;
+    }
+
+    function escapeHTML(s){
+      const div = document.createElement('div');
+      div.innerText = s ?? '';
+      return div.innerHTML;
+    }
+
+    // --- Events ---
+    document.getElementById('roastForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const text = document.getElementById('roastText').value.trim();
+      const topic = document.getElementById('roastTopic').value.trim();
+      const country = document.getElementById('roastCountry').value.trim();
+      const tags = document.getElementById('roastTags').value.split(',').map(t=>t.trim()).filter(Boolean);
+      const source = document.getElementById('roastSource').value.trim();
+      const date = document.getElementById('roastDate').value ? new Date(document.getElementById('roastDate').value) : new Date();
+      if(!text || !topic) return toast('Roast text and topic are required.');
+      roasts.push({ id: crypto.randomUUID(), text, topic, country, tags, source, date: date.toISOString() });
+      save();
+      renderFilters();
+      render();
+      e.target.reset();
+      toast('Roast added.');
+    });
+
+    document.getElementById('clearAll').addEventListener('click', () => {
+      if (confirm('This will clear ALL roasts from this browser. Proceed?')){
+        roasts = [];
+        save();
+        renderFilters();
+        render();
+        toast('Cleared.');
+      }
+    });
+
+    document.getElementById('grid').addEventListener('click', async (e) => {
+      const copyBtn = e.target.closest('.copyBtn');
+      const shareBtn = e.target.closest('.shareBtn');
+      if(copyBtn){
+        const id = copyBtn.getAttribute('data-id');
+        const r = roasts.find(x=>x.id===id);
+        try{ await navigator.clipboard.writeText(r.text); toast('Copied to clipboard'); }catch{ toast('Copy failed'); }
+      }
+      if(shareBtn){
+        const id = shareBtn.getAttribute('data-id');
+        const r = roasts.find(x=>x.id===id);
+        const shareData = { title: 'Roast One-Liner', text: r.text, url: r.source || location.href };
+        if (navigator.share){
+          try{ await navigator.share(shareData); }catch{ /* cancelled */ }
+        } else {
+          try{ await navigator.clipboard.writeText(`${r.text}\n${r.source || ''}`); toast('Shared to clipboard'); }catch{ toast('Share failed'); }
+        }
+      }
+    });
+
+    // Filters / search / sort
+    ['search','filterCountry','filterTag','sortBy'].forEach(id=>{
+      document.getElementById(id).addEventListener('input', render);
+      document.getElementById(id).addEventListener('change', render);
+    });
+
+    // Admin mode (very basic for MVP; not secure)
+    let admin = false;
+    document.getElementById('adminToggle').addEventListener('click', () => {
+      if (!admin){
+        const pass = prompt('Enter admin passphrase (set your own):', localStorage.getItem('roast.pass') || 'roastmaster');
+        if(!pass) return;
+        localStorage.setItem('roast.pass', pass);
+        admin = true;
+      } else {
+        admin = false;
+      }
+      document.getElementById('adminPanel').classList.toggle('hidden', !admin);
+      toast(admin ? 'Admin mode ON' : 'Admin mode OFF');
+    });
+
+    // Export / Import (manual backup)
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify(roasts, null, 2)], { type:'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = `roasts-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById('importFile').addEventListener('change', (e) => {
+      const file = e.target.files?.[0];
+      if(!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try{
+          const data = JSON.parse(reader.result);
+          if(Array.isArray(data)){
+            roasts = data; save(); renderFilters(); render(); toast('Imported roasts.');
+          } else {
+            toast('Invalid file');
+          }
+        }catch{ toast('Invalid JSON'); }
+      };
+      reader.readAsText(file);
+    });
+
+    // Init
+    load();
+    seedIfEmpty();
+    renderFilters();
+    render();
+  </script>
+  <!-- 1️⃣ Supabase Config -->
+<script>
+  // 🔹 Replace the below values with your Supabase project credentials
+  const SUPABASE_URL = "https://ilscmksbwmnscrvoguyw.supabase.co"; // <-- Your Supabase URL here
+  const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imlsc2Nta3Nid21uc2Nydm9ndXl3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTY3NjQ0OTksImV4cCI6MjA3MjM0MDQ5OX0.39Qc4yBNMS6nnLQ3fKJTZvYSrmSF7sfQN0sNyxs3ck4";              // <-- Your Supabase Anon Key here
+
+  const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+</script>
+
+
+
+
+
+</body>
+</html>
 
